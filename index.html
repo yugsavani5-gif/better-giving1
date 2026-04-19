@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Better Giving — Seva Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --P:#7B2D8B;--PL:#f3e5f5;--PD:#5a1f68;
+  --G:#3d9e45;--GL:#e8f5e9;
+  --bg:#f7f3f9;--card:#fff;--bdr:#e8dff0;
+  --tx:#1a1228;--mt:#8a7a96;
+  --male:#1565c0;--maleL:#e3f2fd;
+  --female:#ad1457;--femaleL:#fce4ec;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+
+/* ── TOP BAR ── */
+.topbar{background:linear-gradient(120deg,#1e0030 0%,#7B2D8B 55%,#1b5e20 100%);padding:20px 28px;position:relative;overflow:hidden}
+.topbar::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(61,158,69,0.25) 0%,transparent 60%)}
+.topbar-inner{position:relative;z-index:1;text-align:center}
+.org-name{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:#fff;letter-spacing:0.5px}
+.org-sub{font-size:13px;color:rgba(255,255,255,0.75);font-weight:600;margin-top:4px;letter-spacing:2px;text-transform:uppercase}
+.tm{font-size:11px;vertical-align:super;font-family:sans-serif;font-weight:400;color:rgba(255,255,255,0.6)}
+
+/* ── TABS ── */
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--bdr);padding:0 20px;gap:2px;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:6px;padding:13px 16px;font-size:13px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;color:var(--mt);transition:all 0.2s;white-space:nowrap;margin-bottom:-2px}
+.tab:hover{color:var(--P);background:var(--PL)}
+.tab.on{color:var(--P);border-bottom-color:var(--P);background:var(--PL)}
+
+/* ── PAGES ── */
+.pg{display:none;animation:fu 0.3s ease}
+.pg.on{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════
+   PAGE 1 — SEVA GALLERY (PUBLIC)
+   ══════════════════════════════ */
+.gallery-hero{background:linear-gradient(135deg,#3d0050,#7B2D8B 50%,#1b5e20);padding:40px 24px;text-align:center;position:relative;overflow:hidden}
+.gallery-hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:36px;background:var(--bg);clip-path:ellipse(55% 100% at 50% 100%)}
+.gallery-hero h1{font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:8px}
+.gallery-hero p{color:rgba(255,255,255,0.78);font-size:14px;max-width:420px;margin:0 auto;line-height:1.7}
+
+.seva-wrap{padding:32px 24px}
+.seva-section{margin-bottom:36px}
+.seva-sec-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.seva-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.seva-title{font-size:16px;font-weight:800;color:var(--tx)}
+.seva-gu{font-size:12px;color:var(--mt);font-weight:600}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.media-thumb{border-radius:12px;overflow:hidden;aspect-ratio:1;background:#ede0f5;cursor:pointer;position:relative;transition:transform 0.2s}
+.media-thumb:hover{transform:scale(1.03)}
+.media-thumb img,.media-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.vid-badge{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px}
+.no-media-box{grid-column:1/-1;text-align:center;padding:32px;color:var(--mt);background:#fff;border-radius:14px;border:1.5px dashed var(--bdr);font-size:13px;font-weight:600}
+
+/* Lightbox */
+.lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:2000;align-items:center;justify-content:center;flex-direction:column}
+.lb.open{display:flex}
+.lb-close{position:absolute;top:16px;right:20px;color:#fff;font-size:28px;cursor:pointer;font-weight:800;line-height:1}
+.lb-img{max-width:90vw;max-height:82vh;border-radius:12px;object-fit:contain}
+.lb-vid{max-width:90vw;max-height:82vh;border-radius:12px}
+
+/* ══════════════════════════════
+   PAGE 2 — VOLUNTEER FORM
+   ══════════════════════════════ */
+.form-wrap{padding:24px;max-width:660px;margin:0 auto}
+.form-banner{background:linear-gradient(135deg,var(--P),var(--G));border-radius:18px;padding:24px;color:#fff;margin-bottom:22px;position:relative;overflow:hidden}
+.form-banner::after{content:'🤝';position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:60px;opacity:0.12}
+.form-banner h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;margin-bottom:6px}
+.form-banner p{font-size:13px;opacity:0.85;line-height:1.6}
+
+.fcard{background:var(--card);border-radius:18px;border:1px solid var(--bdr);padding:26px;box-shadow:0 4px 20px rgba(123,45,139,0.07)}
+.fsec{font-size:10px;font-weight:900;color:var(--P);text-transform:uppercase;letter-spacing:1.5px;padding-bottom:8px;border-bottom:2px solid var(--PL);margin:18px 0 14px}
+.fsec:first-child{margin-top:0}
+.frow{display:grid;gap:12px;margin-bottom:12px}
+.frow.c2{grid-template-columns:1fr 1fr}
+.frow.c3{grid-template-columns:1fr 1fr 1fr}
+.frow.c1{grid-template-columns:1fr}
+.fl label{font-size:10px;font-weight:800;color:var(--mt);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px}
+.fl input,.fl select,.fl textarea{width:100%;padding:11px 13px;border:1.5px solid var(--bdr);border-radius:10px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--tx);background:#fdfbff;transition:all 0.2s;outline:none}
+.fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--P);box-shadow:0 0 0 3px rgba(123,45,139,0.1);background:#fff}
+.fl textarea{min-height:80px;resize:vertical}
+.req{color:#e53935}
+.sub-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--P),var(--G));color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;cursor:pointer;margin-top:10px;transition:all 0.25s;box-shadow:0 4px 14px rgba(123,45,139,0.3);letter-spacing:0.3px}
+.sub-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(123,45,139,0.4)}
+.ok-box{display:none;background:linear-gradient(135deg,#e8f5e9,#f3e5f5);border:2px solid var(--G);border-radius:14px;padding:24px;text-align:center;margin-top:14px;animation:fu 0.4s ease}
+.ok-box .oi{font-size:44px;margin-bottom:8px}
+.ok-box h3{font-size:16px;font-weight:800;color:#2e7d32;margin-bottom:4px}
+.ok-box p{font-size:13px;color:#558b2f}
+
+/* ══════════════════════════════
+   PAGE 3 — ADMIN
+   ══════════════════════════════ */
+.adm-wrap{padding:24px;max-width:960px;margin:0 auto}
+
+/* Lock */
+.lock-box{background:var(--card);border-radius:20px;border:1px solid var(--bdr);padding:40px 34px;max-width:400px;margin:0 auto;text-align:center;box-shadow:0 8px 32px rgba(123,45,139,0.1)}
+.lock-ic{width:68px;height:68px;background:var(--PL);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:34px}
+.lock-h{font-family:'Playfair Display',serif;font-size:21px;color:var(--P);margin-bottom:6px}
+.lock-s{font-size:13px;color:var(--mt);margin-bottom:22px;line-height:1.6}
+.af{text-align:left;margin-bottom:12px}
+.af label{font-size:10px;font-weight:800;color:var(--mt);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px}
+.af input{width:100%;padding:11px 14px;border:1.5px solid var(--bdr);border-radius:10px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;transition:all 0.2s;background:#fdfbff}
+.af input:focus{border-color:var(--P);box-shadow:0 0 0 3px rgba(123,45,139,0.1)}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--P),var(--G));color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 14px rgba(123,45,139,0.3)}
+.login-btn:hover{transform:translateY(-2px)}
+.lerr{color:#c62828;font-size:12px;font-weight:700;margin-top:10px;display:none}
+
+/* Dashboard */
+.dash{display:none}
+.dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.dash-h{font-family:'Playfair Display',serif;font-size:22px;color:var(--P)}
+.lo-btn{padding:9px 18px;background:#fff;border:1.5px solid var(--P);color:var(--P);border-radius:10px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.lo-btn:hover{background:var(--PL)}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.sc{background:var(--card);border-radius:14px;padding:16px 12px;border:1px solid var(--bdr);text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.sc .si{font-size:22px;margin-bottom:6px}
+.sc .sn{font-size:24px;font-weight:900;color:var(--P)}
+.sc .sl{font-size:10px;color:var(--mt);font-weight:800;text-transform:uppercase;letter-spacing:0.4px;margin-top:2px}
+.sc.male-card .sn{color:var(--male)}
+.sc.female-card .sn{color:var(--female)}
+
+/* Gender Bar */
+.gender-bar-card{background:var(--card);border-radius:14px;border:1px solid var(--bdr);padding:18px 20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.gb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.gb-title{font-size:13px;font-weight:800;color:var(--tx)}
+.gb-legends{display:flex;gap:14px}
+.gb-leg{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700}
+.gb-dot{width:10px;height:10px;border-radius:50%}
+.bar-track{height:14px;background:#f0e8f5;border-radius:20px;overflow:hidden;display:flex}
+.bar-m{background:var(--male);transition:width 0.6s ease;border-radius:20px 0 0 20px}
+.bar-f{background:var(--female);transition:width 0.6s ease;border-radius:0 20px 20px 0}
+.gb-pcts{display:flex;margin-top:6px;font-size:11px;font-weight:700}
+.gb-pm{color:var(--male);flex:1}
+.gb-pf{color:var(--female);text-align:right}
+
+/* Media Manager */
+.mm-card{background:var(--card);border-radius:14px;border:1px solid var(--bdr);padding:18px 20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.mm-head{font-size:14px;font-weight:800;color:var(--tx);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.mm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.mm-dept{border:1.5px solid var(--bdr);border-radius:12px;padding:14px;transition:all 0.2s;cursor:pointer}
+.mm-dept:hover{border-color:var(--P);background:var(--PL);transform:translateY(-2px)}
+.mm-di{font-size:22px;margin-bottom:6px}
+.mm-dn{font-size:13px;font-weight:800;color:var(--tx);margin-bottom:2px}
+.mm-dc{font-size:11px;color:var(--mt);font-weight:600}
+.mm-add{margin-top:8px;padding:6px 12px;background:var(--P);color:#fff;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;width:100%}
+.mm-add:hover{background:var(--PD)}
+
+/* Volunteer Table */
+.vt-card{background:var(--card);border-radius:14px;border:1px solid var(--bdr);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.vt-head{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--bdr)}
+.vt-title{font-size:14px;font-weight:800;color:var(--tx)}
+.fi{padding:9px 13px;border:1.5px solid var(--bdr);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;outline:none;background:#fdfbff;transition:all 0.2s}
+.fi:focus{border-color:var(--P)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:linear-gradient(135deg,#f3e5f5,#e8f5e9);padding:11px 13px;text-align:left;font-weight:800;color:var(--P);font-size:10px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+tbody td{padding:12px 13px;border-top:1px solid #f8f0fb;vertical-align:middle}
+tbody tr:hover td{background:#faf5fb}
+.gbdg{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.gbdg.m{background:var(--maleL);color:var(--male)}
+.gbdg.f{background:var(--femaleL);color:var(--female)}
+.gbdg.o{background:#f3e5f5;color:var(--P)}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.av.m{background:var(--maleL);color:var(--male)}
+.av.f{background:var(--femaleL);color:var(--female)}
+.av.o{background:var(--PL);color:var(--P)}
+.del-b{padding:5px 11px;background:#fff;border:1.5px solid #ef5350;color:#ef5350;border-radius:7px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s}
+.del-b:hover{background:#ef5350;color:#fff}
+.empty-r td{text-align:center;padding:36px;color:var(--mt)}
+
+/* ── MEDIA MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:20px;padding:24px;width:90%;max-width:560px;max-height:85vh;overflow-y:auto;animation:fu 0.3s ease}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-t{font-size:16px;font-weight:800;color:var(--P)}
+.mc{width:30px;height:30px;border-radius:50%;background:var(--PL);border:none;color:var(--P);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;line-height:1}
+.mgal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.mgi{border-radius:10px;overflow:hidden;aspect-ratio:1;position:relative;background:#f0e8f5}
+.mgi img,.mgi video{width:100%;height:100%;object-fit:cover}
+.mgi-del{position:absolute;top:3px;right:3px;background:rgba(198,40,40,0.85);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:900}
+.up-area{border:2px dashed var(--bdr);border-radius:12px;padding:22px;text-align:center;cursor:pointer;transition:all 0.2s}
+.up-area:hover{border-color:var(--P);background:var(--PL)}
+.up-area .up-ic{font-size:30px;margin-bottom:6px}
+.up-area p{font-size:13px;color:var(--mt);font-weight:600}
+
+/* NOTIF */
+.notif{position:fixed;top:16px;right:16px;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:700;z-index:9999;animation:slideI 0.3s ease;box-shadow:0 4px 18px rgba(0,0,0,0.15)}
+@keyframes slideI{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+.notif.ok{background:#2e7d32;color:#fff}
+.notif.err{background:#c62828;color:#fff}
+
+@media(max-width:600px){
+  .frow.c2,.frow.c3{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .mgal{grid-template-columns:repeat(2,1fr)}
+  .media-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="org-name">Better Giving<span class="tm">™</span></div>
+    <div class="org-sub">Seva · Sahay · Sneh — Surat, Gujarat</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab on" onclick="goPage('gallery')">📸 Seva Gallery</div>
+  <div class="tab" onclick="goPage('form')">🤝 Volunteer Form</div>
+  <div class="tab" onclick="goPage('admin')">🔐 Admin Panel</div>
+</div>
+
+<!-- ══ PAGE: GALLERY ══ -->
+<div id="pg-gallery" class="pg on">
+  <div class="gallery-hero">
+    <h1>અમારી સેવા — Our Seva</h1>
+    <p>Better Giving ના સ્વયંસેવકો દ્વારા કરાયેલ સેવા કાર્ય ની ઝાંખી</p>
+  </div>
+  <div class="seva-wrap" id="gallery-body"></div>
+</div>
+
+<!-- ══ PAGE: FORM ══ -->
+<div id="pg-form" class="pg">
+  <div class="form-wrap">
+    <div class="form-banner">
+      <h2>Volunteer તરીકે જોડાઓ</h2>
+      <p>Better Giving NGO સાથે સ્વયંસેવક બની સમાજ ની સેવા કરો. ફોર્મ ભરો — અમે સંપર્ક કરીશું.</p>
+    </div>
+    <div class="fcard">
+      <div class="fsec">👤 વ્યક્તિગત માહિતી — Personal Info</div>
+      <div class="frow c2">
+        <div class="fl"><label>પ્રથમ નામ (First Name) <span class="req">*</span></label><input type="text" id="f-fn" placeholder="Rahul"/></div>
+        <div class="fl"><label>અટક (Last Name) <span class="req">*</span></label><input type="text" id="f-ln" placeholder="Patel"/></div>
+      </div>
+      <div class="frow c3">
+        <div class="fl"><label>ઉંમર (Age) <span class="req">*</span></label><input type="number" id="f-age" placeholder="25" min="16" max="80"/></div>
+        <div class="fl"><label>Gender <span class="req">*</span></label>
+          <select id="f-gen">
+            <option value="">Select</option>
+            <option value="Male">Male (પુરુષ)</option>
+            <option value="Female">Female (મહિલા)</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="fl"><label>Blood Group <span class="req">*</span></label>
+          <select id="f-bl">
+            <option value="">Select</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow c2">
+        <div class="fl"><label>મોબાઇલ <span class="req">*</span></label><input type="tel" id="f-ph" placeholder="+91 98765 43210"/></div>
+        <div class="fl"><label>ઈ-મેઈલ <span class="req">*</span></label><input type="email" id="f-em" placeholder="you@gmail.com"/></div>
+      </div>
+      <div class="frow c2">
+        <div class="fl"><label>શહેર / City <span class="req">*</span></label><input type="text" id="f-ct" placeholder="Surat"/></div>
+        <div class="fl"><label>વ્યવસાય / Occupation</label><input type="text" id="f-oc" placeholder="Student / Business..."/></div>
+      </div>
+      <div class="frow c1">
+        <div class="fl"><label>સરનામું / Address</label><input type="text" id="f-ad" placeholder="Area, Pincode"/></div>
+      </div>
+
+      <div class="fsec">🌟 Volunteer Details</div>
+      <div class="frow c2">
+        <div class="fl"><label>ઉપલબ્ધ સમય / Availability</label>
+          <select id="f-av">
+            <option value="">Select</option>
+            <option>Weekends Only</option>
+            <option>Weekdays Only</option>
+            <option>Anytime</option>
+            <option>Full-time</option>
+          </select>
+        </div>
+        <div class="fl"><label>Skills / કૌશલ્ય</label><input type="text" id="f-sk" placeholder="Teaching, Medical, IT..."/></div>
+      </div>
+      <div class="frow c1">
+        <div class="fl"><label>સ્વયંસેવક કેમ બનવા માંગો છો?</label><textarea id="f-ms" placeholder="તમારો અભિપ્રાય..."></textarea></div>
+      </div>
+
+      <button class="sub-btn" onclick="submitForm()">🙏 Join Better Giving — Submit</button>
+      <div class="ok-box" id="ok-box">
+        <div class="oi">🙏</div>
+        <h3>ધન્યવાદ! Successfully Registered!</h3>
+        <p>Better Giving team ટૂંક સમય માં સંપર્ક કરશે.<br>Seva · Sahay · Sneh</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: ADMIN ══ -->
+<div id="pg-admin" class="pg">
+  <div class="adm-wrap">
+
+    <!-- LOCK -->
+    <div class="lock-box" id="adm-lock">
+      <div class="lock-ic">🔐</div>
+      <div class="lock-h">Admin Login</div>
+      <div class="lock-s">ફક્ત Authorized Admin જ volunteer data, gender stats અને media manage કરી શકે</div>
+      <div class="af"><label>Username</label><input type="text" id="a-u" placeholder="admin"/></div>
+      <div class="af"><label>Password</label><input type="password" id="a-p" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="login-btn" onclick="doLogin()">🔓 Login to Dashboard</button>
+      <div class="lerr" id="lerr">⚠ Username અથવા Password ખોટો</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dash" id="adm-dash">
+      <div class="dash-top">
+        <div class="dash-h">Better Giving Dashboard</div>
+        <button class="lo-btn" onclick="doLogout()">Logout 👋</button>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="sc"><div class="si">👥</div><div class="sn" id="st-tot">0</div><div class="sl">Total</div></div>
+        <div class="sc male-card"><div class="si">👨</div><div class="sn" id="st-m">0</div><div class="sl">Male</div></div>
+        <div class="sc female-card"><div class="si">👩</div><div class="sn" id="st-f">0</div><div class="sl">Female</div></div>
+        <div class="sc"><div class="si">📅</div><div class="sn" id="st-td">0</div><div class="sl">Today</div></div>
+        <div class="sc"><div class="si">🏙</div><div class="sn" id="st-ci">0</div><div class="sl">Cities</div></div>
+      </div>
+
+      <!-- GENDER BAR -->
+      <div class="gender-bar-card">
+        <div class="gb-head">
+          <div class="gb-title">Gender Ratio</div>
+          <div class="gb-legends">
+            <div class="gb-leg"><div class="gb-dot" style="background:var(--male)"></div><span style="color:var(--male)">Male</span></div>
+            <div class="gb-leg"><div class="gb-dot" style="background:var(--female)"></div><span style="color:var(--female)">Female</span></div>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-m" id="bar-m" style="width:50%"></div>
+          <div class="bar-f" id="bar-f" style="width:50%"></div>
+        </div>
+        <div class="gb-pcts">
+          <div class="gb-pm" id="bar-mp">50%</div>
+          <div class="gb-pf" id="bar-fp">50%</div>
+        </div>
+      </div>
+
+      <!-- MEDIA MANAGER -->
+      <div class="mm-card">
+        <div class="mm-head">🖼 Department Media Manager — Admin Only</div>
+        <div class="mm-grid" id="mm-grid"></div>
+      </div>
+
+      <!-- VOLUNTEER TABLE -->
+      <div class="vt-card">
+        <div class="vt-head">
+          <div class="vt-title">👤 Registered Volunteers</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input class="fi" type="text" id="sq" placeholder="Search..." oninput="renderTable()" style="width:180px"/>
+            <select class="fi" id="sg" onchange="renderTable()" style="width:150px">
+              <option value="">All Genders</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Name</th><th>Gender</th><th>Age</th><th>Phone</th><th>City</th><th>Blood</th><th>Availability</th><th>Skills</th><th>Date</th><th>Del</th>
+              </tr>
+            </thead>
+            <tbody id="vol-tb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MEDIA MODAL -->
+<div class="modal-bg" id="med-modal">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-t" id="mod-title">Media</div>
+      <button class="mc" onclick="closeMod()">×</button>
+    </div>
+    <div class="mgal" id="mod-gal"></div>
+    <div class="up-area" onclick="document.getElementById('mod-fi').click()">
+      <div class="up-ic">📁</div>
+      <p>Click to Upload Photos / Videos<br><small style="font-size:11px">JPG, PNG, MP4, MOV — Multiple allowed</small></p>
+    </div>
+    <input type="file" id="mod-fi" style="display:none" multiple accept="image/*,video/*" onchange="handleUpload(event)"/>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" onclick="closeLB()">
+  <span class="lb-close" onclick="closeLB()">×</span>
+  <img class="lb-img" id="lb-img" src="" style="display:none"/>
+  <video class="lb-vid" id="lb-vid" src="" controls style="display:none"></video>
+</div>
+
+<script>
+var AU='admin', AP='bettergiving@2024';
+var vols=JSON.parse(localStorage.getItem('bg_v')||'[]');
+var media=JSON.parse(localStorage.getItem('bg_m')||'{}');
+var logged=false, curDept=null;
+
+var DEPTS=[
+  {id:'edu',  name:'Education',           gu:'શિક્ષણ',             icon:'📚', bg:'#e3f2fd'},
+  {id:'health',name:'Health',             gu:'આરોગ્ય',              icon:'🏥', bg:'#ffebee'},
+  {id:'food', name:'Food Aid',            gu:'ખાદ્ય સહાય',          icon:'🍛', bg:'#fff3e0'},
+  {id:'women',name:'Women Empowerment',   gu:'મહિલા સશક્તિ',        icon:'👩', bg:'#fce4ec'},
+  {id:'env',  name:'Environment',         gu:'પર્યાવરણ',            icon:'🌱', bg:'#e8f5e9'},
+  {id:'elder',name:'Elder Care',          gu:'વૃદ્ધ સંભાળ',         icon:'👴', bg:'#f3e5f5'},
+  {id:'other',name:'Other Services',      gu:'અન્ય',               icon:'🎨', bg:'#e0f2f1'},
+];
+
+function save(){localStorage.setItem('bg_v',JSON.stringify(vols));localStorage.setItem('bg_m',JSON.stringify(media))}
+
+function goPage(p){
+  document.querySelectorAll('.pg').forEach(function(e){e.classList.remove('on')});
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on')});
+  document.getElementById('pg-'+p).classList.add('on');
+  var idx={gallery:0,form:1,admin:2};
+  document.querySelectorAll('.tab')[idx[p]].classList.add('on');
+  if(p==='gallery')buildGallery();
+  if(p==='admin'&&logged){updateStats();buildMM();renderTable()}
+}
+
+/* ─── GALLERY ─── */
+function buildGallery(){
+  var html='';
+  DEPTS.forEach(function(d){
+    var items=media[d.id]||[];
+    var thumbs='';
+    if(!items.length){
+      thumbs='<div class="no-media-box">'+d.icon+' હજી media upload નથી થઈ</div>';
+    } else {
+      items.forEach(function(m,i){
+        var el=m.type==='video'
+          ?'<video src="'+m.src+'" muted autoplay loop playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video><span class="vid-badge">▶ Video</span>'
+          :'<img src="'+m.src+'" loading="lazy"/>';
+        thumbs+='<div class="media-thumb" onclick="openLB(\''+d.id+'\','+i+')">'+el+'</div>';
+      });
+    }
+    html+='<div class="seva-section"><div class="seva-sec-head"><div class="seva-icon" style="background:'+d.bg+'">'+d.icon+'</div><div><div class="seva-title">'+d.name+'</div><div class="seva-gu">'+d.gu+'</div></div></div><div class="media-grid">'+thumbs+'</div></div>';
+  });
+  document.getElementById('gallery-body').innerHTML=html;
+}
+
+function openLB(deptId,idx){
+  var m=(media[deptId]||[])[idx];
+  if(!m)return;
+  var li=document.getElementById('lb-img'), lv=document.getElementById('lb-vid');
+  if(m.type==='video'){li.style.display='none';lv.src=m.src;lv.style.display='block';lv.play()}
+  else{lv.style.display='none';lv.pause();li.src=m.src;li.style.display='block'}
+  document.getElementById('lb').classList.add('open');
+}
+function closeLB(){
+  document.getElementById('lb').classList.remove('open');
+  document.getElementById('lb-vid').pause();
+}
+
+/* ─── FORM ─── */
+function submitForm(){
+  var fn=document.getElementById('f-fn').value.trim();
+  var ln=document.getElementById('f-ln').value.trim();
+  var ph=document.getElementById('f-ph').value.trim();
+  var ag=document.getElementById('f-age').value.trim();
+  var ct=document.getElementById('f-ct').value.trim();
+  var gn=document.getElementById('f-gen').value;
+  var bl=document.getElementById('f-bl').value;
+  var em=document.getElementById('f-em').value.trim();
+  if(!fn||!ln||!ph||!ag||!ct||!gn||!bl||!em){showN('⚠ Required fields ભરો (*)','err');return}
+  vols.push({
+    id:Date.now(),fn:fn,ln:ln,phone:ph,email:document.getElementById('f-em').value.trim(),
+    age:ag,gender:gn,blood:document.getElementById('f-bl').value,
+    city:ct,occ:document.getElementById('f-oc').value.trim(),
+    addr:document.getElementById('f-ad').value.trim(),
+    avail:document.getElementById('f-av').value,skills:document.getElementById('f-sk').value.trim(),
+    msg:document.getElementById('f-ms').value.trim(),
+    date:new Date().toLocaleDateString('en-IN')
+  });
+  save();
+  ['f-fn','f-ln','f-ph','f-em','f-age','f-ct','f-oc','f-ad','f-sk','f-ms'].forEach(function(i){document.getElementById(i).value=''});
+  ['f-gen','f-bl','f-av'].forEach(function(i){document.getElementById(i).value=''});
+  document.getElementById('ok-box').style.display='block';
+  setTimeout(function(){document.getElementById('ok-box').style.display='none'},5000);
+}
+
+/* ─── ADMIN ─── */
+function doLogin(){
+  if(document.getElementById('a-u').value===AU&&document.getElementById('a-p').value===AP){
+    logged=true;
+    document.getElementById('adm-lock').style.display='none';
+    document.getElementById('adm-dash').style.display='block';
+    updateStats();buildMM();renderTable();
+  } else {document.getElementById('lerr').style.display='block'}
+}
+function doLogout(){
+  logged=false;
+  document.getElementById('adm-lock').style.display='block';
+  document.getElementById('adm-dash').style.display='none';
+  document.getElementById('a-u').value='';document.getElementById('a-p').value='';
+  document.getElementById('lerr').style.display='none';
+}
+
+function updateStats(){
+  var tot=vols.length;
+  var male=vols.filter(function(v){return v.gender==='Male'}).length;
+  var fem=vols.filter(function(v){return v.gender==='Female'}).length;
+  var today=new Date().toLocaleDateString('en-IN');
+  var td=vols.filter(function(v){return v.date===today}).length;
+  var cities=new Set(vols.map(function(v){return(v.city||'').toLowerCase().trim()}));
+  document.getElementById('st-tot').textContent=tot;
+  document.getElementById('st-m').textContent=male;
+  document.getElementById('st-f').textContent=fem;
+  document.getElementById('st-td').textContent=td;
+  document.getElementById('st-ci').textContent=cities.size||0;
+  var mp=tot?Math.round(male/tot*100):50;
+  var fp=100-mp;
+  document.getElementById('bar-m').style.width=mp+'%';
+  document.getElementById('bar-f').style.width=fp+'%';
+  document.getElementById('bar-mp').textContent='Male '+mp+'%';
+  document.getElementById('bar-fp').textContent='Female '+fp+'%';
+}
+
+function buildMM(){
+  var html='';
+  DEPTS.forEach(function(d){
+    var cnt=(media[d.id]||[]).length;
+    html+='<div class="mm-dept" onclick="openMod(\''+d.id+'\',\''+d.name+' '+d.gu+'\')"><div class="mm-di">'+d.icon+'</div><div class="mm-dn">'+d.name+'</div><div class="mm-dc">'+cnt+' files</div><button class="mm-add">📷 Manage Media</button></div>';
+  });
+  document.getElementById('mm-grid').innerHTML=html;
+}
+
+function openMod(deptId,name){
+  curDept=deptId;
+  document.getElementById('mod-title').textContent=name;
+  renderMGal();
+  document.getElementById('med-modal').classList.add('open');
+}
+function closeMod(){document.getElementById('med-modal').classList.remove('open');curDept=null}
+document.getElementById('med-modal').addEventListener('click',function(e){if(e.target===this)closeMod()});
+
+function renderMGal(){
+  var items=media[curDept]||[];
+  if(!items.length){document.getElementById('mod-gal').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--mt);font-size:13px;font-weight:600">No media yet — upload below</div>';return}
+  document.getElementById('mod-gal').innerHTML=items.map(function(m,i){
+    var el=m.type==='video'?'<video src="'+m.src+'" muted autoplay loop style="width:100%;height:100%;object-fit:cover"></video>':'<img src="'+m.src+'" style="width:100%;height:100%;object-fit:cover"/>';
+    return '<div class="mgi">'+el+'<button class="mgi-del" onclick="delM('+i+')">×</button></div>';
+  }).join('');
+}
+
+function delM(i){
+  if(!confirm('Delete this media?'))return;
+  media[curDept].splice(i,1);save();renderMGal();buildMM();buildGallery();updateStats();
+  showN('Deleted','ok');
+}
+
+function handleUpload(e){
+  var files=Array.from(e.target.files);if(!files.length)return;
+  if(!media[curDept])media[curDept]=[];
+  var done=0;
+  files.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(ev){
+      media[curDept].push({src:ev.target.result,type:f.type.startsWith('video')?'video':'image',name:f.name});
+      if(++done===files.length){save();renderMGal();buildMM();buildGallery();updateStats();showN(done+' file(s) uploaded!','ok')}
+    };
+    r.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+
+function renderTable(){
+  if(!logged)return;
+  var q=(document.getElementById('sq').value||'').toLowerCase();
+  var gf=document.getElementById('sg').value;
+  var list=vols.filter(function(v){
+    var s=(v.fn+' '+v.ln+' '+(v.city||'')+' '+(v.skills||'')).toLowerCase();
+    return s.includes(q)&&(gf?v.gender===gf:true);
+  });
+  if(!list.length){
+    document.getElementById('vol-tb').innerHTML='<tr class="empty-r"><td colspan="11">🔍 No volunteers found</td></tr>';return;
+  }
+  var gc={Male:'m',Female:'f',Other:'o'};
+  document.getElementById('vol-tb').innerHTML=list.map(function(v,i){
+    var gc2=gc[v.gender]||'o';
+    var ini=(v.fn[0]||'')+(v.ln[0]||'');
+    return '<tr>'+
+      '<td style="color:var(--mt);font-weight:800">'+(i+1)+'</td>'+
+      '<td><div style="display:flex;align-items:center;gap:8px"><div class="av '+gc2+'">'+ini+'</div><div style="font-weight:700">'+v.fn+' '+v.ln+'<br><span style="font-size:11px;color:var(--mt);font-weight:500">'+(v.occ||'')+'</span></div></div></td>'+
+      '<td><span class="gbdg '+gc2+'">'+v.gender+'</span></td>'+
+      '<td>'+v.age+'</td>'+
+      '<td style="color:var(--P);font-weight:700">'+v.phone+'</td>'+
+      '<td>'+v.city+'</td>'+
+      '<td style="font-size:12px">'+(v.blood||'—')+'</td>'+
+      '<td style="font-size:12px">'+(v.avail||'—')+'</td>'+
+      '<td style="font-size:12px;color:var(--mt)">'+(v.skills||'—')+'</td>'+
+      '<td style="font-size:12px;color:var(--mt)">'+v.date+'</td>'+
+      '<td><button class="del-b" onclick="delV('+v.id+')">Del</button></td>'+
+      '</tr>';
+  }).join('');
+}
+
+function delV(id){
+  if(!confirm('Delete this record?'))return;
+  vols=vols.filter(function(v){return v.id!==id});
+  save();renderTable();updateStats();showN('Deleted','ok');
+}
+
+function showN(msg,type){
+  var el=document.createElement('div');
+  el.className='notif '+(type||'ok');el.textContent=msg;
+  document.body.appendChild(el);setTimeout(function(){el.remove()},3000);
+}
+
+buildGallery();
+</script>
+</body>
+</html>
